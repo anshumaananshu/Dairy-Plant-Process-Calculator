@@ -3,631 +3,1038 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dairy Plant Process Calculator | Anshumaan Anshu</title>
-  <meta name="description" content="A web-based calculation tool for dairy processing parameters.">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%238995ff%22/><text x=%2250%22 y=%2265%22 font-size=%2245%22 font-family=%22Arial, sans-serif%22 font-weight=%22bold%22 fill=%22%23080b12%22 text-anchor=%22middle%22>AA</text></svg>">
+  <title>Dairy Plant Process Calculator | Anshumaan Anshu</title>
+  <meta name="description" content="Educational dairy engineering calculation tools for milk standardization and HTST holding-time estimation.">
 
   <style>
     :root {
-      --bg: #080b12;
-      --text: #f5f7ff;
-      --muted: #aeb5c7;
-      --accent: #8995ff;
-      --card-bg: rgba(255, 255, 255, 0.03);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --input-bg: rgba(255, 255, 255, 0.05);
-      --nav-bg: rgba(8, 11, 18, 0.72);
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f0f2f5;
+      --text: #17191c;
+      --muted: #646a73;
+      --border: #dfe3e8;
+      --accent: #1d5fd1;
+      --accent-soft: #eaf1ff;
+      --success: #16794b;
+      --danger: #b42318;
+      --shadow: 0 14px 40px rgba(0,0,0,0.07);
+      --radius: 18px;
     }
 
-    [data-theme="light"] {
-      --bg: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #4f46e5;
-      --card-bg: rgba(255, 255, 255, 0.9);
-      --card-border: rgba(226, 232, 240, 0.8);
-      --input-bg: rgba(241, 245, 249, 1);
-      --nav-bg: rgba(248, 250, 252, 0.85);
+    [data-theme="dark"] {
+      --bg: #0b0d10;
+      --surface: #12161b;
+      --surface-2: #1a1f26;
+      --text: #f1f3f5;
+      --muted: #a5adb8;
+      --border: #2a313a;
+      --accent: #75a7ff;
+      --accent-soft: #172744;
+      --success: #58c995;
+      --danger: #ff8178;
+      --shadow: 0 18px 45px rgba(0,0,0,0.28);
     }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: Arial, Helvetica, sans-serif;
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
       transition: background 0.3s ease, color 0.3s ease;
     }
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(900px, 90%); margin: auto; }
 
-    /* Nav */
-    nav {
-      position: fixed;
-      top: 0; left: 0; width: 100%;
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    .container {
+      width: min(1080px, calc(100% - 36px));
+      margin: auto;
+    }
+
+    /* NAVIGATION */
+
+    header {
+      position: sticky;
+      top: 0;
       z-index: 100;
-      backdrop-filter: blur(14px);
-      background: var(--nav-bg);
-      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg) 86%, transparent);
+      border-bottom: 1px solid var(--border);
     }
-    .nav-inner {
-      height: 70px;
+
+    .nav {
+      min-height: 68px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
+      gap: 20px;
     }
+
+    .brand {
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      font-size: 1.15rem;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
     .back-link {
-      color: var(--accent);
-      font-size: 0.95rem;
-      font-weight: 500;
-    }
-
-    /* Main content */
-    main { padding-top: 120px; padding-bottom: 80px; }
-    h1 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 10px; letter-spacing: -1px; }
-    .subtitle { color: var(--muted); margin-bottom: 40px; }
-
-    .calc-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 35px;
-      margin-bottom: 30px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    }
-
-    .calc-card h2 {
-      font-size: 1.4rem;
-      margin-bottom: 8px;
-      color: var(--accent);
-    }
-
-    .calc-card p.desc {
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
+    }
+
+    .back-link:hover {
+      color: var(--text);
+    }
+
+    .theme-btn {
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .theme-btn:hover {
+      transform: rotate(12deg);
+    }
+
+    /* HERO */
+
+    .hero {
+      padding: 90px 0 65px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2.3rem, 7vw, 4.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .hero p {
+      max-width: 700px;
+      margin: 24px auto 0;
+      color: var(--muted);
+      font-size: 1.08rem;
+    }
+
+    /* CALCULATOR CARDS */
+
+    .calculator-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 70px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 30px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .number {
+      display: inline-flex;
+      width: 34px;
+      height: 34px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+
+    .description {
+      color: var(--muted);
+      font-size: 0.94rem;
       margin-bottom: 25px;
     }
 
-    .form-group {
-      margin-bottom: 20px;
+    /* FORMS */
+
+    .field {
+      margin-bottom: 17px;
     }
 
     label {
       display: block;
-      font-size: 0.9rem;
-      margin-bottom: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    .unit {
+      color: var(--muted);
       font-weight: 500;
     }
 
     input {
       width: 100%;
-      padding: 12px 16px;
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
       color: var(--text);
-      font-size: 1rem;
+      border-radius: 11px;
       outline: none;
-      transition: 0.3s;
+      transition: border 0.2s ease, box-shadow 0.2s ease;
     }
 
     input:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
     }
 
-    button.calc-btn {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.3s;
-      margin-top: 10px;
-    }
-
-    button.calc-btn:hover {
-      opacity: 0.9;
-      transform: translateY(-2px);
-    }
-
-    .result-box {
-      margin-top: 20px;
-      padding: 16px;
-      background: var(--input-bg);
-      border-radius: 8px;
-      border-left: 4px solid var(--accent);
-      font-size: 1.05rem;
-      font-weight: 500;
-      display: none;
-    }
-
-    footer {
-      text-align: center;
-      padding: 30px 0;
-      color: var(--muted);
-      font-size: 0.85rem;
-      border-top: 1px solid var(--card-border);
-    }
-  </style>
-</head>
-<body>
-
-  <nav>
-    <div class="container nav-inner">
-      <a href="index.html" class="back-link">← Back to Portfolio</a>
-      <span style="font-weight: bold; letter-spacing: 1px;">AA.</span>
-    </div>
-  </nav>
-
-  <main class="container">
-    <h1>Dairy Plant Process Calculator</h1>
-    <p class="subtitle">Interactive engineering and standardization tools for milk processing operations.</p>
-
-    <!-- Tool 1: Milk Standardization -->
-    <div class="calc-card">
-      <h2>1. Milk Standardization (Pearson Square Method)</h2>
-      <p class="desc">Calculate the quantity of cream and skim milk required to standardize a specific batch of milk to your target fat percentage.</p>
-      
-      <div class="form-group">
-        <label for="initialQty">Total Milk Quantity (Litres):</label>
-        <input type="number" id="initialQty" placeholder="e.g., 1000" value="1000">
-      </div>
-
-      <div class="form-group">
-        <label for="initialFat">Initial Milk Fat %:</label>
-        <input type="number" step="0.1" id="initialFat" placeholder="e.g., 4.5" value="4.5">
-      </div>
-
-      <div class="form-group">
-        <label for="targetFat">Target Fat %:</label>
-        <input type="number" step="0.1" id="targetFat" placeholder="e.g., 3.0" value="3.0">
-      </div>
-
-      <button class="calc-btn" onclick="calculateStandardization()">Calculate Batch</button>
-
-      <div id="standardResult" class="result-box"></div>
-    </div>
-
-    <!-- Tool 2: Pasteurization Flow / Holding Time -->
-    <div class="calc-card">
-      <h2>2. HTST Pasteurization Holding Time Estimator</h2>
-      <p class="desc">Estimate holding tube transit time based on volumetric flow rate and pipe dimensions.</p>
-
-      <div class="form-group">
-        <label for="flowRate">Flow Rate (Litres per hour - LPH):</label>
-        <input type="number" id="flowRate" placeholder="e.g., 5000" value="5000">
-      </div>
-
-      <div class="form-group">
-        <label for="pipeVolume">Holding Tube Volume (Litres):</label>
-        <input type="number" step="0.01" id="pipeVolume" placeholder="e.g., 25" value="25">
-      </div>
-
-      <button class="calc-btn" onclick="calculateHoldingTime()">Calculate Holding Time</button>
-
-      <div id="holdingResult" class="result-box"></div>
-    </div>
-  </main>
-
-  <footer>
-    <div class="container">
-      © 2026 Anshumaan Anshu · Dairy Technology Tools
-    </div>
-  </footer>
-
-  <script>
-    // Check saved theme
-    if (localStorage.getItem("theme") === "light") {
-      document.documentElement.setAttribute("data-theme", "light");
-    }
-
-    function calculateStandardization() {
-      const total = parseFloat(document.getElementById('initialQty').value);
-      const fat = parseFloat(document.getElementById('initialFat').value);
-      const target = parseFloat(document.getElementById('targetFat').value);
-      const creamFat = 40.0; // Standard assumed cream fat %
-      const skimFat = 0.05;  // Standard assumed skim milk fat %
-
-      const resBox = document.getElementById('standardResult');
-
-      if (isNaN(total) || isNaN(fat) || isNaN(target)) {
-        resBox.style.display = 'block';
-        resBox.innerHTML = 'Please enter valid numbers.';
-        return;
-      }
-
-      if (fat <= target) {
-        resBox.style.display = 'block';
-        resBox.innerHTML = 'Initial fat must be higher than target fat for standardization reduction.';
-        return;
-      }
-
-      // Pearson Square calculation logic
-      const creamParts = target - skimFat;
-      const skimParts = fat - target;
-      const totalParts = creamParts + skimParts;
-
-      const creamNeeded = (total * creamParts) / totalParts;
-      const skimNeeded = (total * skimParts) / totalParts;
-
-      resBox.style.display = 'block';
-      resBox.innerHTML = `Results for standardization:<br>
-        • Skim Milk required: <strong>${skimNeeded.toFixed(2)} Litres</strong><br>
-        • Cream (40% fat) required: <strong>${creamNeeded.toFixed(2)} Litres</strong>`;
-    }
-
-    function calculateHoldingTime() {
-      const flowLph = parseFloat(document.getElementById('flowRate').value);
-      const volumeL = parseFloat(document.getElementById('pipeVolume').value);
-      const resBox = document.getElementById('holdingResult');
-
-      if (isNaN(flowLph) || isNaN(flowLph) || flowLph <= 0) {
-        resBox.style.display = 'block';
-        resBox.innerHTML = 'Please enter a valid flow rate.';
-        return;
-      }
-
-      const flowLps = flowLph / 3600; // Litres per second
-      const seconds = volumeL / flowLps;
-
-      resBox.style.display = 'block';
-      resBox.innerHTML = `Estimated Holding Time: <strong>${seconds.toFixed(2)} seconds</strong>`;
-    }
-  </script>
-</body>
-</html>
-How to link it from your main portfolio:
-In your main index.html file, update the Project 01 card link so that when recruiters click on it, it opens your calculator tool!
-
-Find this part in your index.html:
-
-          <div class="card">
-            <div class="project-header">
-              <div class="card-number">PROJECT 01</div>
-              <div class="project-arrow">↗</div>
-            </div>
-            <h3>Dairy Plant Process Calculator</h3>
-            <p>A web-based calculation tool designed to estimate pasteurization holding times, heat exchanger efficiencies, and material balances.</p>
-Change it to wrap the card or arrow in an anchor tag pointing to calculator.html:
-
-          <a href="calculator.html" style="text-decoration: none; color: inherit; display: block;">
-            <div class="card" style="cursor: pointer;">
-              <div class="project-header">
-                <div class="card-number">PROJECT 01</div>
-                <div class="project-arrow">↗</div>
-              </div>
-              <h3>Dairy Plant Process Calculator</h3>
-              <p>A web-based calculation tool designed to estimate pasteurization holding times, heat exchanger efficiencies, and material balances.</p>
-              <div class="tag-container">
-                <span class="tag">JavaScript</span>
-                <span class="tag">Process Engineering</span>
-              </div>
-            </div>
-          </a>
-Steps to publish:
-Go to your GitHub repository.
-Click Add file $\rightarrow$ Create new file, name it calculator.html, paste the calculator code above, and commit.
-Update your index.html with the link.
-Your live site will automatically update at https://anshumaananshu.github.io/calculator.html!
-Aug 9, 03:55 PM
-
-
-
-
-
-Agent is waiting...<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dairy Plant Process Calculator | Anshumaan Anshu</title>
-  <meta name="description" content="A web-based calculation tool for dairy processing parameters.">
-
-  <!-- Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%238995ff%22/><text x=%2250%22 y=%2265%22 font-size=%2245%22 font-family=%22Arial, sans-serif%22 font-weight=%22bold%22 fill=%22%23080b12%22 text-anchor=%22middle%22>AA</text></svg>">
-
-  <style>
-    :root {
-      --bg: #080b12;
-      --text: #f5f7ff;
-      --muted: #aeb5c7;
-      --accent: #8995ff;
-      --card-bg: rgba(255, 255, 255, 0.03);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --input-bg: rgba(255, 255, 255, 0.05);
-      --nav-bg: rgba(8, 11, 18, 0.72);
-    }
-
-    [data-theme="light"] {
-      --bg: #f8fafc;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #4f46e5;
-      --card-bg: rgba(255, 255, 255, 0.9);
-      --card-border: rgba(226, 232, 240, 0.8);
-      --input-bg: rgba(241, 245, 249, 1);
-      --nav-bg: rgba(248, 250, 252, 0.85);
-    }
-
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: Arial, Helvetica, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      transition: background 0.3s ease, color 0.3s ease;
-    }
-    a { color: inherit; text-decoration: none; }
-    .container { width: min(900px, 90%); margin: auto; }
-
-    /* Nav */
-    nav {
-      position: fixed;
-      top: 0; left: 0; width: 100%;
-      z-index: 100;
-      backdrop-filter: blur(14px);
-      background: var(--nav-bg);
-      border-bottom: 1px solid var(--card-border);
-    }
-    .nav-inner {
-      height: 70px;
+    .button-row {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .back-link {
-      color: var(--accent);
-      font-size: 0.95rem;
-      font-weight: 500;
+      gap: 10px;
+      margin-top: 22px;
     }
 
-    /* Main content */
-    main { padding-top: 120px; padding-bottom: 80px; }
-    h1 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 10px; letter-spacing: -1px; }
-    .subtitle { color: var(--muted); margin-bottom: 40px; }
-
-    .calc-card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 35px;
-      margin-bottom: 30px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    }
-
-    .calc-card h2 {
-      font-size: 1.4rem;
-      margin-bottom: 8px;
-      color: var(--accent);
-    }
-
-    .calc-card p.desc {
-      color: var(--muted);
-      font-size: 0.95rem;
-      margin-bottom: 25px;
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.9rem;
-      margin-bottom: 8px;
-      font-weight: 500;
-    }
-
-    input {
-      width: 100%;
-      padding: 12px 16px;
-      background: var(--input-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      color: var(--text);
-      font-size: 1rem;
-      outline: none;
-      transition: 0.3s;
-    }
-
-    input:focus {
-      border-color: var(--accent);
-    }
-
-    button.calc-btn {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      padding: 12px 24px;
-      border-radius: 8px;
-      font-size: 1rem;
-      font-weight: bold;
+    .btn {
+      border: 0;
+      border-radius: 11px;
+      padding: 12px 17px;
       cursor: pointer;
-      transition: 0.3s;
-      margin-top: 10px;
+      font-weight: 750;
+      transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
-    button.calc-btn:hover {
-      opacity: 0.9;
-      transform: translateY(-2px);
+    .btn:hover {
+      transform: translateY(-1px);
     }
 
-    .result-box {
-      margin-top: 20px;
-      padding: 16px;
-      background: var(--input-bg);
-      border-radius: 8px;
-      border-left: 4px solid var(--accent);
-      font-size: 1.05rem;
-      font-weight: 500;
+    .primary {
+      background: var(--accent);
+      color: white;
+      flex: 1;
+    }
+
+    .secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    /* RESULTS */
+
+    .result {
       display: none;
+      margin-top: 22px;
+      padding: 19px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      animation: reveal 0.35s ease;
     }
+
+    .result.show {
+      display: block;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-title {
+      color: var(--accent);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+      margin-bottom: 7px;
+    }
+
+    .result-value {
+      font-size: 1.45rem;
+      font-weight: 850;
+      margin-bottom: 8px;
+    }
+
+    .result p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .error {
+      display: none;
+      margin-top: 15px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      color: var(--danger);
+      background: color-mix(in srgb, var(--danger) 9%, transparent);
+      border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+      font-size: 0.88rem;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    /* INFORMATION */
+
+    .info-section {
+      margin-bottom: 70px;
+    }
+
+    .section-heading {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .section-heading h2 {
+      font-size: 2rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 27px;
+    }
+
+    .info-card h3 {
+      margin-bottom: 12px;
+      font-size: 1.08rem;
+    }
+
+    .info-card p,
+    .info-card li {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .info-card ul {
+      padding-left: 20px;
+    }
+
+    .formula {
+      margin-top: 12px;
+      padding: 13px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.88rem;
+      overflow-x: auto;
+    }
+
+    .example {
+      margin-top: 13px;
+      color: var(--text) !important;
+    }
+
+    /* DISCLAIMER */
+
+    .disclaimer {
+      margin-bottom: 70px;
+      padding: 22px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .disclaimer strong {
+      color: var(--text);
+    }
+
+    /* FOOTER */
 
     footer {
-      text-align: center;
-      padding: 30px 0;
+      border-top: 1px solid var(--border);
+      padding: 30px 0 45px;
       color: var(--muted);
-      font-size: 0.85rem;
-      border-top: 1px solid var(--card-border);
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 10px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 760px) {
+      .container {
+        width: min(100% - 24px, 600px);
+      }
+
+      .calculator-grid,
+      .info-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 65px 0 45px;
+      }
+
+      .card,
+      .info-card {
+        padding: 22px;
+      }
+
+      .back-link {
+        display: none;
+      }
+
+      .button-row {
+        flex-direction: column;
+      }
     }
   </style>
 </head>
+
 <body>
 
-  <nav>
-    <div class="container nav-inner">
-      <a href="index.html" class="back-link">← Back to Portfolio</a>
-      <span style="font-weight: bold; letter-spacing: 1px;">AA.</span>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="https://anshumaananshu.github.io/">AA.</a>
+
+      <div class="nav-right">
+        <a class="back-link" href="https://anshumaananshu.github.io/">
+          ← Back to Portfolio
+        </a>
+
+        <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">
+          ◐
+        </button>
+      </div>
     </div>
-  </nav>
+  </header>
 
-  <main class="container">
-    <h1>Dairy Plant Process Calculator</h1>
-    <p class="subtitle">Interactive engineering and standardization tools for milk processing operations.</p>
+  <main>
 
-    <!-- Tool 1: Milk Standardization -->
-    <div class="calc-card">
-      <h2>1. Milk Standardization (Pearson Square Method)</h2>
-      <p class="desc">Calculate the quantity of cream and skim milk required to standardize a specific batch of milk to your target fat percentage.</p>
-      
-      <div class="form-group">
-        <label for="initialQty">Total Milk Quantity (Litres):</label>
-        <input type="number" id="initialQty" placeholder="e.g., 1000" value="1000">
+    <!-- HERO -->
+
+    <section class="hero">
+      <div class="container">
+        <span class="eyebrow">Dairy Technology • Engineering Tool</span>
+
+        <h1>Dairy Plant Process Calculator</h1>
+
+        <p>
+          A small educational toolkit for exploring dairy-processing
+          calculations, standardization, and process engineering concepts.
+        </p>
+      </div>
+    </section>
+
+    <!-- CALCULATORS -->
+
+    <section class="container calculator-grid">
+
+      <!-- STANDARDIZATION -->
+
+      <article class="card">
+        <span class="number">01</span>
+
+        <h2>Milk Standardization</h2>
+
+        <p class="description">
+          Estimate how much high-fat cream and low-fat skim milk are required
+          to obtain a desired fat percentage in a batch of milk.
+        </p>
+
+        <div class="field">
+          <label for="milkQty">
+            Total Milk Quantity <span class="unit">(L)</span>
+          </label>
+          <input id="milkQty" type="number" min="0" step="any" placeholder="e.g. 1000">
+        </div>
+
+        <div class="field">
+          <label for="initialFat">
+            Initial Milk Fat <span class="unit">(%)</span>
+          </label>
+          <input id="initialFat" type="number" min="0" step="any" placeholder="e.g. 4.5">
+        </div>
+
+        <div class="field">
+          <label for="targetFat">
+            Target Fat <span class="unit">(%)</span>
+          </label>
+          <input id="targetFat" type="number" min="0" step="any" placeholder="e.g. 3.0">
+        </div>
+
+        <div class="field">
+          <label for="creamFat">
+            Cream Fat <span class="unit">(%)</span>
+          </label>
+          <input id="creamFat" type="number" min="0" step="any" placeholder="e.g. 40">
+        </div>
+
+        <div class="field">
+          <label for="skimFat">
+            Skim Milk Fat <span class="unit">(%)</span>
+          </label>
+          <input id="skimFat" type="number" min="0" step="any" placeholder="e.g. 0.1">
+        </div>
+
+        <div id="standardError" class="error"></div>
+
+        <div class="button-row">
+          <button class="btn primary" onclick="calculateStandardization()">
+            Calculate Batch
+          </button>
+
+          <button class="btn secondary" onclick="resetStandardization()">
+            Reset
+          </button>
+        </div>
+
+        <div id="standardResult" class="result">
+          <div class="result-title">Estimated result</div>
+          <div id="standardValue" class="result-value"></div>
+          <p id="standardDetails"></p>
+          <button
+            class="btn secondary"
+            style="margin-top:12px;"
+            onclick="copyStandardResult()">
+            Copy Result
+          </button>
+        </div>
+      </article>
+
+
+      <!-- HTST -->
+
+      <article class="card">
+        <span class="number">02</span>
+
+        <h2>HTST Holding-Time Estimator</h2>
+
+        <p class="description">
+          Estimate the theoretical residence time of product in a holding tube
+          from its volume and volumetric flow rate.
+        </p>
+
+        <div class="field">
+          <label for="flowRate">
+            Flow Rate <span class="unit">(L/h)</span>
+          </label>
+          <input id="flowRate" type="number" min="0" step="any" placeholder="e.g. 5000">
+        </div>
+
+        <div class="field">
+          <label for="tubeVolume">
+            Holding Tube Volume <span class="unit">(L)</span>
+          </label>
+          <input id="tubeVolume" type="number" min="0" step="any" placeholder="e.g. 25">
+        </div>
+
+        <div id="htstError" class="error"></div>
+
+        <div class="button-row">
+          <button class="btn primary" onclick="calculateHTST()">
+            Calculate Holding Time
+          </button>
+
+          <button class="btn secondary" onclick="resetHTST()">
+            Reset
+          </button>
+        </div>
+
+        <div id="htstResult" class="result">
+          <div class="result-title">Estimated result</div>
+          <div id="htstValue" class="result-value"></div>
+          <p id="htstDetails"></p>
+
+          <button
+            class="btn secondary"
+            style="margin-top:12px;"
+            onclick="copyHTSTResult()">
+            Copy Result
+          </button>
+        </div>
+      </article>
+
+    </section>
+
+
+    <!-- FORMULAS & EXPLANATION -->
+
+    <section class="container info-section">
+
+      <div class="section-heading">
+        <span class="eyebrow">Understanding the calculations</span>
+        <h2>Formula & Method</h2>
       </div>
 
-      <div class="form-group">
-        <label for="initialFat">Initial Milk Fat %:</label>
-        <input type="number" step="0.1" id="initialFat" placeholder="e.g., 4.5" value="4.5">
+      <div class="info-grid">
+
+        <article class="info-card">
+          <h3>Milk Standardization</h3>
+
+          <p>
+            The calculator uses a mass-balance form of the Pearson Square
+            concept to determine the proportions of a higher-fat stream and
+            a lower-fat stream required to reach the target fat percentage.
+          </p>
+
+          <div class="formula">
+            High-fat stream = M × (T − S) / (C − S)
+          </div>
+
+          <div class="formula">
+            Low-fat stream = M − High-fat stream
+          </div>
+
+          <p class="example">
+            <strong>Example:</strong><br>
+            For 1000 L of milk at 4.5% fat, a target of 3.0%,
+            cream at 40% fat, and skim milk at 0.1% fat,
+            the tool estimates the quantities required by the
+            stated mass-balance assumptions.
+          </p>
+        </article>
+
+
+        <article class="info-card">
+          <h3>HTST Holding Time</h3>
+
+          <p>
+            The theoretical residence time is calculated from the holding-tube
+            volume and the volumetric flow rate.
+          </p>
+
+          <div class="formula">
+            Time (min) = Volume (L) ÷ Flow Rate (L/h) × 60
+          </div>
+
+          <p class="example">
+            <strong>Example:</strong><br>
+            A 25 L holding tube at 5000 L/h gives a theoretical
+            residence time of approximately 0.30 minutes,
+            or 18 seconds.
+          </p>
+        </article>
+
+
+        <article class="info-card">
+          <h3>Assumptions</h3>
+
+          <ul>
+            <li>Inputs are entered in the units shown.</li>
+            <li>Fat percentages are treated consistently in the balance.</li>
+            <li>The standardization calculation assumes the two stated streams are mixed without additional fat losses.</li>
+            <li>The holding-time calculation assumes the stated tube volume and volumetric flow rate.</li>
+            <li>Values are estimates for educational exploration.</li>
+          </ul>
+        </article>
+
+
+        <article class="info-card">
+          <h3>Limitations</h3>
+
+          <ul>
+            <li>Real dairy plants involve additional process variables.</li>
+            <li>Actual residence time can differ from the simple theoretical estimate.</li>
+            <li>Flow behaviour, equipment geometry, temperature, density, fouling, and control systems can affect real processes.</li>
+            <li>This tool does not replace validated plant calculations, process specifications, or professional engineering review.</li>
+          </ul>
+        </article>
+
       </div>
+    </section>
 
-      <div class="form-group">
-        <label for="targetFat">Target Fat %:</label>
-        <input type="number" step="0.1" id="targetFat" placeholder="e.g., 3.0" value="3.0">
+
+    <!-- DISCLAIMER -->
+
+    <section class="container">
+      <div class="disclaimer">
+        <strong>Educational project.</strong>
+        This calculator is being developed as a learning project in dairy
+        technology and engineering. The results are simplified estimates and
+        should not be treated as operational instructions for a real
+        processing plant.
       </div>
+    </section>
 
-      <button class="calc-btn" onclick="calculateStandardization()">Calculate Batch</button>
-
-      <div id="standardResult" class="result-box"></div>
-    </div>
-
-    <!-- Tool 2: Pasteurization Flow / Holding Time -->
-    <div class="calc-card">
-      <h2>2. HTST Pasteurization Holding Time Estimator</h2>
-      <p class="desc">Estimate holding tube transit time based on volumetric flow rate and pipe dimensions.</p>
-
-      <div class="form-group">
-        <label for="flowRate">Flow Rate (Litres per hour - LPH):</label>
-        <input type="number" id="flowRate" placeholder="e.g., 5000" value="5000">
-      </div>
-
-      <div class="form-group">
-        <label for="pipeVolume">Holding Tube Volume (Litres):</label>
-        <input type="number" step="0.01" id="pipeVolume" placeholder="e.g., 25" value="25">
-      </div>
-
-      <button class="calc-btn" onclick="calculateHoldingTime()">Calculate Holding Time</button>
-
-      <div id="holdingResult" class="result-box"></div>
-    </div>
   </main>
+
+
+  <!-- FOOTER -->
 
   <footer>
     <div class="container">
-      © 2026 Anshumaan Anshu · Dairy Technology Tools
+
+      <div class="footer-links">
+        <a href="https://anshumaananshu.github.io/">Portfolio</a>
+        <a href="https://github.com/anshumaananshu" target="_blank" rel="noopener">
+          GitHub
+        </a>
+        <a href="https://www.linkedin.com/" target="_blank" rel="noopener">
+          LinkedIn
+        </a>
+      </div>
+
+      <p>
+        © 2026 Anshumaan Anshu · Dairy Technology Tools
+      </p>
+
     </div>
   </footer>
 
+
   <script>
-    // Check saved theme
-    if (localStorage.getItem("theme") === "light") {
-      document.documentElement.setAttribute("data-theme", "light");
+
+    /* THEME */
+
+    const themeToggle = document.getElementById("themeToggle");
+
+    const savedTheme = localStorage.getItem("calculator-theme");
+
+    if (savedTheme) {
+      document.documentElement.setAttribute("data-theme", savedTheme);
     }
+
+    themeToggle.addEventListener("click", () => {
+      const current =
+        document.documentElement.getAttribute("data-theme") === "dark"
+          ? "light"
+          : "dark";
+
+      document.documentElement.setAttribute("data-theme", current);
+      localStorage.setItem("calculator-theme", current);
+    });
+
+
+    /* HELPERS */
+
+    function showError(elementId, message) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.classList.add("show");
+    }
+
+    function clearError(elementId) {
+      const element = document.getElementById(elementId);
+      element.textContent = "";
+      element.classList.remove("show");
+    }
+
+
+    /* MILK STANDARDIZATION */
+
+    let latestStandardResult = "";
 
     function calculateStandardization() {
-      const total = parseFloat(document.getElementById('initialQty').value);
-      const fat = parseFloat(document.getElementById('initialFat').value);
-      const target = parseFloat(document.getElementById('targetFat').value);
-      const creamFat = 40.0; // Standard assumed cream fat %
-      const skimFat = 0.05;  // Standard assumed skim milk fat %
 
-      const resBox = document.getElementById('standardResult');
+      clearError("standardError");
 
-      if (isNaN(total) || isNaN(fat) || isNaN(target)) {
-        resBox.style.display = 'block';
-        resBox.innerHTML = 'Please enter valid numbers.';
+      const M = Number(document.getElementById("milkQty").value);
+      const I = Number(document.getElementById("initialFat").value);
+      const T = Number(document.getElementById("targetFat").value);
+      const C = Number(document.getElementById("creamFat").value);
+      const S = Number(document.getElementById("skimFat").value);
+
+      if (![M, I, T, C, S].every(Number.isFinite)) {
+        showError("standardError", "Please enter values in all fields.");
         return;
       }
 
-      if (fat <= target) {
-        resBox.style.display = 'block';
-        resBox.innerHTML = 'Initial fat must be higher than target fat for standardization reduction.';
+      if (M <= 0) {
+        showError("standardError", "Milk quantity must be greater than zero.");
         return;
       }
 
-      // Pearson Square calculation logic
-      const creamParts = target - skimFat;
-      const skimParts = fat - target;
-      const totalParts = creamParts + skimParts;
+      if (I < 0 || T < 0 || C < 0 || S < 0) {
+        showError("standardError", "Fat percentages cannot be negative.");
+        return;
+      }
 
-      const creamNeeded = (total * creamParts) / totalParts;
-      const skimNeeded = (total * skimParts) / totalParts;
+      if (C <= S) {
+        showError(
+          "standardError",
+          "Cream fat must be greater than skim-milk fat."
+        );
+        return;
+      }
 
-      resBox.style.display = 'block';
-      resBox.innerHTML = `Results for standardization:<br>
-        • Skim Milk required: <strong>${skimNeeded.toFixed(2)} Litres</strong><br>
-        • Cream (40% fat) required: <strong>${creamNeeded.toFixed(2)} Litres</strong>`;
+      if (T <= S || T >= C) {
+        showError(
+          "standardError",
+          "Target fat must lie between the skim-milk and cream fat percentages."
+        );
+        return;
+      }
+
+      if (I === T) {
+        const result = `The initial milk is already at the target fat level of ${T}%. No standardization is required under this simplified model.`;
+
+        document.getElementById("standardValue").textContent =
+          "No adjustment required";
+
+        document.getElementById("standardDetails").textContent = result;
+
+        document.getElementById("standardResult").classList.add("show");
+
+        latestStandardResult = result;
+        return;
+      }
+
+      /*
+        If the starting milk is above the target,
+        blend it with skim milk.
+
+        If the starting milk is below the target,
+        blend it with cream.
+
+        The standard two-stream balance is:
+        High-fat stream = M × (T - S) / (C - S)
+        Low-fat stream  = M - High-fat stream
+
+        For the starting milk itself, we use its fat
+        percentage as one stream and the required
+        adjustment stream as the second.
+      */
+
+      let adjustmentAmount;
+      let adjustmentName;
+      let baseMilkAmount;
+
+      if (I > T) {
+
+        // Starting milk is high-fat; dilute with skim milk.
+        adjustmentAmount =
+          M * (I - T) / (T - S);
+
+        adjustmentName = "skim milk";
+        baseMilkAmount = M;
+
+      } else {
+
+        // Starting milk is low-fat; enrich with cream.
+        adjustmentAmount =
+          M * (T - I) / (C - T);
+
+        adjustmentName = "cream";
+        baseMilkAmount = M;
+      }
+
+      if (!Number.isFinite(adjustmentAmount) || adjustmentAmount < 0) {
+        showError(
+          "standardError",
+          "These inputs do not produce a valid standardization estimate."
+        );
+        return;
+      }
+
+      const totalAfterMixing = baseMilkAmount + adjustmentAmount;
+
+      const valueText =
+        `${adjustmentAmount.toFixed(2)} L of ${adjustmentName}`;
+
+      const detailText =
+        `Starting batch: ${M.toFixed(2)} L at ${I.toFixed(2)}% fat. ` +
+        `Target: ${T.toFixed(2)}% fat. ` +
+        `Estimated final quantity after adding the adjustment stream: ` +
+        `${totalAfterMixing.toFixed(2)} L.`;
+
+      document.getElementById("standardValue").textContent = valueText;
+      document.getElementById("standardDetails").textContent = detailText;
+
+      document.getElementById("standardResult").classList.add("show");
+
+      latestStandardResult =
+        `Milk Standardization Result\n` +
+        `Starting batch: ${M.toFixed(2)} L at ${I.toFixed(2)}% fat\n` +
+        `Target: ${T.toFixed(2)}% fat\n` +
+        `Estimated addition: ${adjustmentAmount.toFixed(2)} L of ${adjustmentName}\n` +
+        `Estimated final quantity: ${totalAfterMixing.toFixed(2)} L`;
     }
 
-    function calculateHoldingTime() {
-      const flowLph = parseFloat(document.getElementById('flowRate').value);
-      const volumeL = parseFloat(document.getElementById('pipeVolume').value);
-      const resBox = document.getElementById('holdingResult');
+    function resetStandardization() {
 
-      if (isNaN(flowLph) || isNaN(flowLph) || flowLph <= 0) {
-        resBox.style.display = 'block';
-        resBox.innerHTML = 'Please enter a valid flow rate.';
+      [
+        "milkQty",
+        "initialFat",
+        "targetFat",
+        "creamFat",
+        "skimFat"
+      ].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+
+      clearError("standardError");
+      document.getElementById("standardResult").classList.remove("show");
+    }
+
+    function copyStandardResult() {
+
+      if (!latestStandardResult) return;
+
+      navigator.clipboard.writeText(latestStandardResult);
+
+      const button =
+        event.target;
+
+      const oldText = button.textContent;
+
+      button.textContent = "Copied ✓";
+
+      setTimeout(() => {
+        button.textContent = oldText;
+      }, 1400);
+    }
+
+
+    /* HTST */
+
+    let latestHTSTResult = "";
+
+    function calculateHTST() {
+
+      clearError("htstError");
+
+      const flow =
+        Number(document.getElementById("flowRate").value);
+
+      const volume =
+        Number(document.getElementById("tubeVolume").value);
+
+      if (![flow, volume].every(Number.isFinite)) {
+        showError(
+          "htstError",
+          "Please enter both flow rate and tube volume."
+        );
         return;
       }
 
-      const flowLps = flowLph / 3600; // Litres per second
-      const seconds = volumeL / flowLps;
+      if (flow <= 0 || volume <= 0) {
+        showError(
+          "htstError",
+          "Flow rate and tube volume must both be greater than zero."
+        );
+        return;
+      }
 
-      resBox.style.display = 'block';
-      resBox.innerHTML = `Estimated Holding Time: <strong>${seconds.toFixed(2)} seconds</strong>`;
+      const hours = volume / flow;
+      const minutes = hours * 60;
+      const seconds = minutes * 60;
+
+      document.getElementById("htstValue").textContent =
+        `${minutes.toFixed(3)} minutes`;
+
+      document.getElementById("htstDetails").textContent =
+        `Approximately ${seconds.toFixed(1)} seconds of theoretical residence time.`;
+
+      document.getElementById("htstResult").classList.add("show");
+
+      latestHTSTResult =
+        `HTST Holding-Time Estimate\n` +
+        `Flow rate: ${flow.toFixed(2)} L/h\n` +
+        `Holding tube volume: ${volume.toFixed(2)} L\n` +
+        `Estimated theoretical residence time: ${minutes.toFixed(3)} minutes (${seconds.toFixed(1)} seconds)`;
     }
+
+    function resetHTST() {
+
+      document.getElementById("flowRate").value = "";
+      document.getElementById("tubeVolume").value = "";
+
+      clearError("htstError");
+      document.getElementById("htstResult").classList.remove("show");
+    }
+
+    function copyHTSTResult() {
+
+      if (!latestHTSTResult) return;
+
+      navigator.clipboard.writeText(latestHTSTResult);
+
+      const button = event.target;
+
+      const oldText = button.textContent;
+
+      button.textContent = "Copied ✓";
+
+      setTimeout(() => {
+        button.textContent = oldText;
+      }, 1400);
+    }
+
   </script>
+
 </body>
-</html>
-How to link it from your main portfolio:
-In your main index.html file, update the Project 01 card link so that when recruiters click on it, it opens your calculator tool!
-
-Find this part in your index.html:
-
-          <div class="card">
-            <div class="project-header">
-              <div class="card-number">PROJECT 01</div>
-              <div class="project-arrow">↗</div>
-            </div>
-            <h3>Dairy Plant Process Calculator</h3>
-            <p>A web-based calculation tool designed to estimate pasteurization holding times, heat exchanger efficiencies, and material balances.</p>
-Change it to wrap the card or arrow in an anchor tag pointing to calculator.html:
-
-          <a href="calculator.html" style="text-decoration: none; color: inherit; display: block;">
-            <div class="card" style="cursor: pointer;">
-              <div class="project-header">
-                <div class="card-number">PROJECT 01</div>
-                <div class="project-arrow">↗</div>
-              </div>
-              <h3>Dairy Plant Process Calculator</h3>
-              <p>A web-based calculation tool designed to estimate pasteurization holding times, heat exchanger efficiencies, and material balances.</p>
-              <div class="tag-container">
-                <span class="tag">JavaScript</span>
-                <span class="tag">Process Engineering</span>
-              </div>
-            </div>
-          </a>
+  </html>
